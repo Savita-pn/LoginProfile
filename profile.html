@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Profile | HCLGUVI</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="assets/css/style.css">
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="assets/js/main.js"></script>
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+    <div class="container">
+        <a class="navbar-brand" href="index.html">HCLGUVI</a>
+        <ul class="navbar-nav ms-auto">
+            <li class="nav-item"><a class="nav-link" href="#" id="logoutBtn">Logout</a></li>
+        </ul>
+    </div>
+</nav>
+
+<div class="container mt-5">
+    <div class="card shadow p-4">
+        <h2 class="mb-4">Welcome, <span id="userName"></span></h2>
+        <p><strong>Email:</strong> <span id="userEmail"></span></p>
+        <p><strong>Age:</strong> <span id="userAge"></span></p>
+        <p><strong>Date of Birth:</strong> <span id="userDOB"></span></p>
+        <p><strong>Contact:</strong> <span id="userContact"></span></p>
+        <p><strong>Member since:</strong> <span id="userCreated"></span></p>
+        <button class="btn btn-warning mt-3" id="editProfileBtn">Edit Profile</button>
+    </div>
+</div>
+
+<script>
+$(document).ready(function() {
+    // Load user info from sessionStorage or defaults
+    function loadProfile() {
+        $('#userName').text(sessionStorage.getItem('userName') || 'User');
+        $('#userEmail').text(sessionStorage.getItem('userEmail') || 'user@example.com');
+        $('#userAge').text(sessionStorage.getItem('userAge') || '');
+        $('#userDOB').text(sessionStorage.getItem('userDOB') || '');
+        $('#userContact').text(sessionStorage.getItem('userContact') || '');
+        $('#userCreated').text(sessionStorage.getItem('userCreated') || '2025-10-01');
+    }
+
+    loadProfile();
+
+    // Logout
+    $('#logoutBtn').click(function() {
+        sessionStorage.clear();
+        window.location.href = 'login.html';
+    });
+
+    // Edit Profile
+    $('#editProfileBtn').click(function() {
+        // Replace spans with input fields
+        const fields = ['Name','Email','Age','DOB','Contact'];
+        fields.forEach(field => {
+            let spanId = 'user' + field;
+            let span = $('#' + spanId);
+            let inputType = (field === 'Age') ? 'number' : (field === 'DOB') ? 'date' : (field==='Email') ? 'email' : 'text';
+            let input = $('<input>').attr({type: inputType, id:'edit'+field}).val(span.text()).addClass('form-control mb-2');
+            span.replaceWith(input);
+        });
+
+        let btn = $(this);
+        btn.text('Save Changes').removeClass('btn-warning').addClass('btn-success');
+
+        btn.off('click').click(function saveProfile() {
+            // Save inputs to sessionStorage
+            sessionStorage.setItem('userName', $('#editName').val());
+            sessionStorage.setItem('userEmail', $('#editEmail').val());
+            sessionStorage.setItem('userAge', $('#editAge').val());
+            sessionStorage.setItem('userDOB', $('#editDOB').val());
+            sessionStorage.setItem('userContact', $('#editContact').val());
+
+            // Restore spans
+            loadProfile();
+
+            btn.text('Edit Profile').removeClass('btn-success').addClass('btn-warning');
+
+            // Restore edit functionality
+            btn.off('click').click(arguments.callee);
+        });
+    });
+});
+</script>
+</body>
+</html>
